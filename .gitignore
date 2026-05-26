@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment
+.env
+.env.*
+
+# DKIM private keys (generated at runtime, never committed)
+kumomta/dkim-keys/*.key
+kumomta/dkim-keys/*.private
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# SQLite databases
+*.db
+*.sqlite
+
+# Docker volumes
+data/
+
+# Agent / tooling config (not part of deliverable)
+.agent/
+.agents/
+opencode/
+.opencode/
+.claude/
+skills-lock.json

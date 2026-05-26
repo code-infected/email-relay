@@ -1,0 +1,82 @@
+services:
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+    networks:
+      - emailrelay-net
+
+  kumomta:
+    build:
+      context: ./kumomta
+      dockerfile: Dockerfile
+    container_name: kumomta
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./kumomta/init.lua:/etc/kumomta/init.lua:ro
+      - ./kumomta/policy:/etc/kumomta/policy:ro
+      - ./kumomta/dkim-keys:/etc/kumomta/dkim:ro
+      - ./kumomta/tenants.json:/etc/kumomta/tenants.json:ro
+    environment:
+      KUMOMTA_CONFIG_DIR: /etc/kumomta
+      KUMOMTA_WEBHOOK_URL: http://webhook-consumer:3001/webhook
+      KUMOMTA_LOG_LEVEL: info
+    depends_on:
+      mailpit:
+        condition: service_started
+      webhook-consumer:
+        condition: service_started
+    networks:
+      - emailrelay-net
+
+  injection-service:
+    build:
+      context: ./injection-service
+      dockerfile: Dockerfile
+    container_name: injection-service
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      KUMOMTA_INJECT_URL: http://kumomta:8000/api/inject/v1
+    depends_on:
+      kumomta:
+        condition: service_started
+    networks:
+      - emailrelay-net
+
+  webhook-consumer:
+    build:
+      context: ./webhook-consumer
+      dockerfile: Dockerfile
+    container_name: webhook-consumer
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: "3001"
+    volumes:
+      - webhook-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3001/health', r => { process.exit(r.statusCode === 200 ? 0 : 1) })"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - emailrelay-net
+
+volumes:
+  webhook-data:
+
+networks:
+  emailrelay-net:
+    driver: bridge

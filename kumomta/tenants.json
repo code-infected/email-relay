@@ -1,0 +1,22 @@
+{
+  "tenants": {
+    "tenant_1": {
+      "domain": "example1.com",
+      "dkim_selector": "s1",
+      "sending_domains": ["example1.com"],
+      "category_limits": {
+        "transactional": { "priority": 10 },
+        "promotional": { "priority": 5, "max_concurrent": 5 }
+      }
+    },
+    "tenant_2": {
+      "domain": "example2.com",
+      "dkim_selector": "s2",
+      "sending_domains": ["example2.com"],
+      "category_limits": {
+        "transactional": { "priority": 10 },
+        "promotional": { "priority": 5, "max_concurrent": 5 }
+      }
+    }
+  }
+}
